@@ -97,9 +97,8 @@ fit the outside offsets over $b > +10^\circ$ and apply them to the rest of the n
 list holds more exposures than went into the DELVE image coadds, so outside DES the fitted offsets, and
 with them the template depths, err on the conservative side, by about 0.03–0.08 mag judging from the coadds'
 recorded exposure times. The forecast is insensitive to this calibration. The published
-tables use an earlier fit of the same model, with the outside offsets fitted over the whole non-DES sky
-and $z$ calibrated at SZ-cluster positions; the refit described here changes year-1 completeness with
-DECam by at most 0.0005, and shifting the $z$ depths outside DES by ±0.15 mag changes it by ±0.0003. The depths have not yet been checked against built campaign templates; measured depths of the
+tables use an earlier fit of the same model with slightly different calibration targets and fitting
+regions; the refit described here changes year-1 completeness with DECam by at most 0.0005, and shifting the $z$ depths outside DES by ±0.15 mag changes it by ±0.0003. The depths have not yet been checked against built campaign templates; measured depths of the
 first campaign chunks will test them.
 
 **Deployment.** The campaign processes and deploys DECam templates in 30° × 30° regions of sky
