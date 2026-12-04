@@ -70,11 +70,13 @@ At $t_0$ the only Rubin templates in AP are the DP2 templates, at the depth of t
 (data up to 2026 January 1). The other pre-survey visits count toward readiness and template depth, but
 reach AP templates only after $t_0$ (see {ref}`sec-availability`).
 
+(sec-inputs-decam)=
 ### DECam templates
 
 DECam template inputs are taken from the 203,399 DELVE DR3 exposures in $griz$ {cite:p}`Tan2025,Anbajagane2025`
-(and Drlica-Wagner et al., in prep.), already cut to PSF FWHM ≤ 1.5″, $t_{\rm eff} \ge 0.2$ and exposure
-times of 30–350 s, the input selection of the DELVE DR3 and DECADE coadds {cite:p}`Anbajagane2025`. We
+(and Drlica-Wagner et al., in prep.), already cut to PSF FWHM ≤ 1.5″ and $t_{\rm eff} \ge 0.2$. This is the
+exposure list DELVE uses for its DR3 catalog-level coadds, not the smaller set that went into the DELVE
+image coadds {cite:p}`DMTN-362`. We
 model the campaign's selection as the best-seeing six exposures per `lsst_cells_v2` patch and band.
 DELVE flags or excludes exposures and CCDs (<https://github.com/delve-survey/exclude_list>) mainly when
 they are contaminated by scattered and reflected light from bright stars, identified with the DES
@@ -82,116 +84,23 @@ ray-tracing procedure {cite:p}`Kent2020`, or when the sky-background estimate fa
 {cite:p}`DrlicaWagner2022`. The campaign applies this exclude list {cite:p}`DMTN-362`; our model keeps
 those exposures, which changes nothing material.
 
-**Depth model.** We model the 5σ point-source depth of each template from its input exposures, using the
-effective-exposure-time formalism of {cite:t}`Neilsen2016`, in four steps:
-
-1. *Single exposures.* An exposure $i$ with effective-time factor $t_{{\rm eff},i}$ and exposure time $t_i$
-   reaches $m_{5,i} = m_0 + \Delta + 1.25\log_{10}(t_{{\rm eff},i}\,t_i/90\,{\rm s}) + 0.753$. Here $m_0$
-   is a reference 10σ depth per band from {cite:t}`Neilsen2016`, the 0.753 mag term converts S/N = 10 to
-   S/N = 5 for background-limited sources, and $\Delta$ is the calibration offset of step 3, which
-   absorbs any error in $m_0$.
-2. *Coadds.* Inverse-variance stacking adds the flux weights $10^{0.8\,m_{5,i}}$, so a coadd of a set
-   of exposures $S$ reaches $m_5 = 1.25\log_{10}\sum_{i \in S} 10^{0.8\,m_{5,i}}$. We evaluate this at
-   every HEALPix pixel ($N_{\rm side} = 1024$) twice: over all exposures in the input list that cover
-   the pixel, and over the template's selected inputs.
-3. *Calibration.* One offset $\Delta$ per band, inside and outside the DES footprint (the DES DR2
-   coadd-tile area), is fitted so that the median all-exposure coadd depth matches a published median
-   coadd depth. This compares coadds of the same exposures: our input cuts are the DELVE DR3 and
-   DECADE coadd selection, and inside DES the input list contains essentially every DES Y6 coadd input
-   exposure. In $g$, $r$ and $i$ the targets are the median 10σ point-source depths of {cite:t}`Tan2025`
-   over the footprint at $|b| > 10^\circ$ and Dec < +30°. No footprint-wide $z$ median is published for
-   DELVE DR3, so in $z$ we match median depths at SZ-cluster positions, measured from point sources in
-   DES Y6 Gold {cite:p}`Bechtol2025` inside DES and in Legacy Surveys DR10 {cite:p}`Dey2019` outside.
-4. *Templates.* The same offsets apply to each template's best-six inputs. A template is therefore
-   shallower than the full coadd by $1.25\log_{10}$ of the ratio of their summed $t_{\rm eff}\,t$: about
-   0.25 mag inside DES, where a position typically has eight or nine exposures, and almost nothing
-   outside, where most positions have three or four. Not all six inputs selected for a patch cover every
-   position in it; a typical position has five template inputs inside DES and three outside.
-
-```{list-table} Median DECam depths by exposure set (5σ point source, mag)
-:header-rows: 1
-
-* - Band, region
-  - Calibration target
-  - All-exposure coadd
-  - Best-six template
-  - Single exposure
-  - Exposures per position (all / template)
-* - g, inside DES
-  - 25.45
-  - 25.45
-  - 25.21
-  - 24.28
-  - 8 / 5
-* - g, outside DES
-  - 24.95
-  - 24.94
-  - 24.91
-  - 24.26
-  - 3 / 3
-* - r, inside DES
-  - 25.15
-  - 25.15
-  - 24.89
-  - 23.95
-  - 9 / 5
-* - r, outside DES
-  - 24.45
-  - 24.44
-  - 24.41
-  - 23.73
-  - 4 / 3
-* - i, inside DES
-  - 24.55
-  - 24.55
-  - 24.29
-  - 23.36
-  - 9 / 5
-* - i, outside DES
-  - 23.95
-  - 23.94
-  - 23.90
-  - 23.18
-  - 4 / 3
-* - z, inside DES
-  - 23.87
-  - 23.87
-  - 23.62
-  - 22.67
-  - 9 / 5
-* - z, outside DES
-  - 23.31
-  - 23.21
-  - 23.19
-  - 22.50
-  - 4 / 3
-```
-
-Medians are over covered HEALPix pixels; the single-exposure column is over pixel–exposure pairs. The
-$z$ targets are medians at SZ-cluster positions, where the $z$ coverage outside DES is about 0.1 mag
-deeper than its footprint median.
-
-**Checks.** Three comparisons test the depth model:
-
-- *Single exposures.* The model's 90 s DES wide exposures reach 10σ depths 0.05–0.2 mag shallower than
-  the DES DR1 single-epoch medians {cite:p}`DESDR1`. Since the coadds are pinned to DES, real stacking
-  gains somewhat less than the ideal sum; if so, our six-input templates inside DES are about 0.03 mag
-  conservative.
-- *DECADE.* Outside DES at $b > +10^\circ$, our all-exposure coadd depths are 0.06 mag shallower than the
-  DECADE coadd medians in $z$, 0.03 mag deeper in $i$ and 0.14 mag deeper in $r$
-  {cite:p}`Anbajagane2025`; DECADE quotes depths in 2″ apertures.
-- *Reference scales.* The inside-DES targets of {cite:t}`Tan2025` equal the DES Y6 Gold median coadd
-  depths in 1.95″ apertures {cite:p}`Bechtol2025`. Against PSF photometry of Y6 Gold point sources at
-  SZ-cluster positions, our $g$ depths inside DES are about 0.13 mag deeper, while $r$ and $i$ agree
-  within 0.03 mag. Outside DES, the Legacy Surveys reference puts $z$ 0.15–0.2 mag below the scale of
-  the other bands, consistent with the conservative DECADE comparison.
-
-We therefore carry ±0.15 mag in $g$, $r$ and $z$ as depth systematics. Shifting the $z$ depths outside
-DES by ±0.15 mag changes year-1 completeness with DECam by ±0.0003 and the too-shallow miss fraction by
-∓0.0002 ($N = 5$, at $L = 3$ months and on the semiannual calendar), so the depth calibration does not
-limit the results. These depths have not yet been checked against built campaign templates. The COSMOS
-test templates {cite:p}`DMTN-362` were built from exposures outside our input list, so they cannot test
-the model; measured depths of the first campaign chunks, built from the same input list, will.
+**Depth model.** To decide whether a transient is detected against a DECam template, the forecast needs
+the template's 5σ depth at each position and band. The templates are not yet built, so we predict that
+depth from their inputs: each exposure's depth scales as $1.25\log_{10}(t_{\rm eff}\,t_{\rm exp})$ from the
+zero-points of {cite:t}`Neilsen2016`, and a template's depth follows from the inverse-variance sum over its
+best-six inputs. We then shift the zero-points by a small offset per band, −0.03 to +0.26 mag, so that the
+predicted depth of a coadd of all exposures at a position matches published median coadd depths. Inside
+the DES footprint these are the DES Y6 Gold values {cite:p}`Bechtol2025` (10σ: $g$ 24.7, $r$ 24.4, $i$ 23.8,
+$z$ 23.1). Outside it we use the DELVE values of {cite:t}`Tan2025` in $g$, $r$ and $i$ (24.2, 23.7, 23.2) and
+the DECADE value in $z$ (22.6; {cite:t}`Anbajagane2025`); both come from the northern Galactic cap, so we
+fit the outside offsets over $b > +10^\circ$ and apply them to the rest of the non-DES sky. Our exposure
+list holds more exposures than went into the DELVE image coadds, so outside DES the fitted offsets, and
+with them the template depths, err on the conservative side, by about 0.03–0.08 mag judging from the coadds'
+recorded exposure times. The forecast is insensitive to this calibration. The published
+tables use an earlier fit of the same model, with the outside offsets fitted over the whole non-DES sky
+and $z$ calibrated at SZ-cluster positions; the refit described here changes year-1 completeness with
+DECam by at most 0.0005, and shifting the $z$ depths outside DES by ±0.15 mag changes it by ±0.0003. The depths have not yet been checked against built campaign templates; measured depths of the
+first campaign chunks will test them.
 
 **Deployment.** The campaign processes and deploys DECam templates in 30° × 30° regions of sky
 ("chunks"), in full-declination columns (Dec +30° to −90°) advancing in RA from the
@@ -724,7 +633,8 @@ regenerated at `a357a50` with identical numbers. The inputs, by
 SHA-256 prefix, are the frozen baseline above (`eab6b75d…`), `calendar.yaml` (`01737063…`, which also
 holds the campaign chunk schedule), `template_qc.yaml` (`cd2c3090…`), `template_switch.yaml`
 (`07a1a60d…`, the expected campaign schedule and tract switching rules) and the DP2 tract-band list
-(`2222a41c…`, from the DP2 `template_coadd` datasets, queried 2026 November 19). Rerunning the grid for a new simulation, a new DECam deployment schedule or a decided Rubin template strategy takes about 1.5 hours. Each version of this note will record the inputs it used.
+(`2222a41c…`, from the DP2 `template_coadd` datasets, queried 2026 November 19). The DECam depth refit
+described under {ref}`sec-inputs-decam` is at commit `d72649b`; it is a check and is not used in the tables. Rerunning the grid for a new simulation, a new DECam deployment schedule or a decided Rubin template strategy takes about 1.5 hours. Each version of this note will record the inputs it used.
 
 ```{list-table} Version history
 :header-rows: 1
@@ -753,6 +663,9 @@ holds the campaign chunk schedule), `template_qc.yaml` (`cd2c3090…`), `templat
 * - 0.7
   - 2026-12-03
   - DECam depth model and its calibration described in full, with a depth table and checks against DES DR1, DECADE and DES Y6 Gold; corrected DECADE comparison; depth systematics quantified.
+* - 0.8
+  - 2026-12-03
+  - DECam depth calibration rewritten after review: offsets fitted to DES Y6 Gold inside DES and to DELVE and DECADE in the northern Galactic cap; exposure-list description corrected; derivation, depth table and checks removed.
 ```
 
 ## Acknowledgments
